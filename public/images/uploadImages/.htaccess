@@ -1,0 +1,4 @@
+# Qui arrivano file caricati dagli utenti: niente deve essere eseguito.
+<FilesMatch "\.(php\d?|phtml|phar|cgi|pl|py|sh)(\.|$)">
+    Require all denied
+</FilesMatch>

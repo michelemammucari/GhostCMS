@@ -1,62 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# GhostCMS
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Un CMS per blog ispirato a [Ghost](https://ghost.org), realizzato con Laravel. È un progetto personale, non affiliato a Ghost Foundation.
 
-## About Laravel
+![Elenco dei post](docs/posts.webp)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Tema scuro | Editor | Mobile |
+|---|---|---|
+| ![Tema scuro](docs/posts-scuro.webp) | ![Creazione di un post](docs/nuovo-post.webp) | <img src="docs/posts-mobile.webp" alt="Elenco su mobile" width="200"> |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cosa fa
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Registrazione, accesso e modifica del profilo.
+- Post in bozza, programmati o pubblicati, con tag, categoria e immagine.
+- I post programmati diventano pubblici da soli alla data scelta, senza cron.
+- Filtri per autore, tag e categoria.
+- Galleria personale di immagini riutilizzabili nei post.
+- Tema chiaro e scuro, interfaccia adatta anche al telefono.
 
-## Learning Laravel
+I post pubblicati sono visibili a tutti gli utenti registrati; bozze e programmati solo all'autore. La pagina pubblica `/YourSite` è una vetrina statica e non elenca i post.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tecnologie
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Laravel 13, PHP 8.3 o successivo, MySQL, Blade, Bootstrap 5.3 e Vite 8.
 
-## Laravel Sponsors
+## Installazione
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+Servono PHP 8.3+, [Composer](https://getcomposer.org), Node.js 20.19+ o 22.12+ e MySQL.
 
-### Premium Partners
+```bash
+git clone https://github.com/michelemammucari/GhostCMS.git
+cd GhostCMS
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
+Crea un database vuoto, inserisci i suoi dati in `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), poi:
 
-## Contributing
+```bash
+php artisan migrate
+npm run build
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Apri <http://localhost:8000> e crea un account da "Get started here".
 
-## Code of Conduct
+Le date usano il fuso orario di `APP_TIMEZONE`. Per caricare immagini fino a 5 MB, in `php.ini` servono `upload_max_filesize` e `post_max_size` di almeno 6 MB: il valore predefinito di PHP per i singoli file è 2 MB.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Aggiornare un'installazione precedente
 
-## Security Vulnerabilities
+1. Fai un backup del database e **copia altrove il tuo `.env`**: non è più versionato, quindi Git lo elimina dalla cartella quando passi a questa versione.
+2. Crea il nuovo `.env` da `.env.example` e genera una nuova chiave con `php artisan key:generate`.
+3. Esegui `composer install`, `npm install`, `npm run build` e `php artisan migrate`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+La migrazione si ferma se più utenti hanno la stessa email e indica quali: correggili e rilanciala. Le vecchie password continuano a funzionare.
 
-## License
+La versione precedente salvava una categoria sbagliata nei nuovi post. L'errore è corretto, ma le categorie dei post già esistenti vanno controllate a mano.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Sviluppo
+
+```bash
+npm run dev            # ricarica automatica di CSS, JS e viste
+php artisan test       # test, su un database SQLite in memoria
+vendor/bin/pint        # formattazione del codice
+```
+
+| Cartella | Contenuto |
+|---|---|
+| `app/Http/Controllers`, `app/Http/Requests` | Pagine e regole di validazione |
+| `app/Policies` | Chi può vedere e modificare cosa |
+| `app/Support/ImageStore.php` | Salvataggio ed eliminazione delle immagini |
+| `resources/views` | Viste e componenti Blade |
+| `resources/css`, `resources/js` | Stile e comportamento, compilati da Vite |
+
+In produzione imposta `APP_ENV=production` e `APP_DEBUG=false`.

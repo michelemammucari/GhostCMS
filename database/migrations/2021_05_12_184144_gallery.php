@@ -13,7 +13,7 @@ class Gallery extends Migration
      */
     public function up()
     {
-        Schema::create('gallery',function(Blueprint $table){
+        Schema::create('gallery', function (Blueprint $table) {
             $table->id();
             $table->string('title');
             $table->string('image_path');

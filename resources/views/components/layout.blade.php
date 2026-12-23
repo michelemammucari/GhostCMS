@@ -1,122 +1,66 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="Author" content="Michele Mammucari">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
-        <link rel="stylesheet" type="text/css" href="{{asset('css/style.css')}}">
-        <script type="text/javascript" src="{{asset('js/script.js')}}"></script>
-        <link rel = "icon" href = "{{ asset('/images/sideNav/ghost.png')  }}" type = "image/x-icon">
-        <title>Ghost</title>
-    </head>
-    <body>
-        <div class="sideNav" id = "sideNav">
-            <menu class = "listLinks" id="listLinks">
-                <h4 class="title"> <img src="{{ asset('/images/sideNav/ghost.png') }}" class = "logo"> Ghost</h4>
+@props(['title'])
+@php($user = auth()->user())
+<x-html :title="$title">
+    <a href="#main" class="skip-link">Skip to content</a>
 
-                <div class="row">
-                    <div class="col-sm-3">
-                        <a href="/dashboard">
-                            <img src=" {{ asset('images/sideNav/home.jpeg') }}" class = "homeLogo">
-                        </a>
-                    </div>
-                    <div class="col-sm-6">
-                        <a  href="/dashboard" class = "Link">Dashboard</a>
-                    </div>
-                </div>
+    <header class="topbar d-lg-none">
+        <button type="button" class="btn btn-quiet btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu"><x-icon name="menu" /></button>
+        <a href="{{ route('dashboard') }}" class="brand"><img src="{{ asset('images/sideNav/ghost.png') }}" alt="" class="logo-dark-ink"> Ghost</a>
+        <a href="{{ route('posts.create') }}" class="btn btn-ink btn-icon" aria-label="New post"><x-icon name="plus" /></a>
+    </header>
 
-                <div class="row">
-                    <div class="col-sm-3">
-                        <a href="/site">
-                            <img src="{{ asset('images/sideNav/viewSite.png') }}" class="viewSiteLogo">
-                        </a>
-                    </div>
-                    <div class="col-sm-9">
-                        <a href="/site" class="Link">View site</a> <a href="/YourSite"></a>
-                        <a href="/YourSite"> <img src="{{ asset('/images/sideNav/share.png') }}" width=30px></a>
-                    </div>
-                </div>
+    <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Menu">
+        <div class="sidebar-body">
+            <div class="d-flex align-items-center justify-content-between">
+                <a href="{{ route('dashboard') }}" class="brand"><img src="{{ asset('images/sideNav/ghost.png') }}" alt="" class="logo-dark-ink"> Ghost</a>
+                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
+            </div>
 
-                <div class="row" style="margin-top:40%">
-                    <div class="col-sm-3">
-                        <a href="/posts">
-                            <img src="{{ asset('images/sideNav/post.png') }}" class="PostLogo">
-                        </a>
-                    </div>
-                    <div class="col-sm-9">
-                        <a href="/posts" class="Link">Posts</a>
-                        <a href="/blog/create"> <img src="{{ asset('/images/sideNav/plus.png') }}" width=30px style="margin-left: 10%;margin-bottom: 5%" class="plusBtn"></a>
-                    </div>
-                </div>
+            <nav aria-label="Main" class="d-grid gap-4">
+                <ul class="nav-group">
+                    <li><x-nav-link :href="route('dashboard')" icon="home" :active="request()->routeIs('dashboard')">Dashboard</x-nav-link></li>
+                    <li>
+                        <x-nav-link :href="route('site.preview')" icon="window" :active="request()->routeIs('site.preview')">View site</x-nav-link>
+                        <a href="{{ route('site.public') }}" class="nav-extra" aria-label="Open the public site" title="Open the public site"><x-icon name="open" /></a>
+                    </li>
+                </ul>
+                <ul class="nav-group">
+                    <li>
+                        <x-nav-link :href="route('posts.index')" icon="edit" :active="request()->routeIs('posts.index', 'posts.show')">Posts</x-nav-link>
+                        <a href="{{ route('posts.create') }}" class="nav-extra" aria-label="New post" title="New post"><x-icon name="plus" /></a>
+                    </li>
+                    <li><x-nav-link :href="route('posts.drafts')" :active="request()->routeIs('posts.drafts')">Drafts</x-nav-link></li>
+                    <li><x-nav-link :href="route('posts.scheduled')" :active="request()->routeIs('posts.scheduled')">Scheduled</x-nav-link></li>
+                    <li><x-nav-link :href="route('posts.published')" :active="request()->routeIs('posts.published')">Published</x-nav-link></li>
+                    <li><x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">Categories</x-nav-link></li>
+                </ul>
+                <ul class="nav-group">
+                    <li><x-nav-link :href="route('tags.index')" icon="tag" :active="request()->routeIs('tags.*')">Tags</x-nav-link></li>
+                    <li><x-nav-link :href="route('gallery.index')" icon="image" :active="request()->routeIs('gallery.*')">Gallery</x-nav-link></li>
+                </ul>
+            </nav>
 
-                <div class="row">
-                    <div class="col-sm-4"></div>
-                    <div class="col-sm-8">
-                        <a class = "subLink" href="/drafts">Drafts</a>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-4"></div>
-                    <div class="col-sm-8">
-                        <a class = "subLink" href="/scheduled">Scheduled</a>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-4"></div>
-                    <div class="col-sm-8">
-                        <a class = "subLink" href="/published">Published</a>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-4"></div>
-                    <div class="col-sm-8">
-                        <a class = "subLink" href="/posts/category">Categories</a>
-                    </div>
-                </div>
-
-                <div class="row" style="margin-top:40%">
-                    <div class="col-sm-3">
-                        <a href="/tags">
-                            <img src="{{ asset('images/sideNav/tag.png') }}" class="tagLogo">
-                        </a>
-                    </div>
-                    <div class="col-sm-8">
-                        <a class = "Link" href="/tags"> Tags</a>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-3">
-                        <a href="/gallery">
-                            <img src="{{ asset('images/sideNav/gallery.png') }}" class="tagLogo">
-                        </a>
-                    </div>
-                    <div class="col-sm-8">
-                        <a class = "Link" href="/gallery">Gallery</a>
-                    </div>
-                </div>
-
-                <div class="row" style="margin-top:50%">
-                    <div class="col-sm-4">
-                        <a href="/dashboard/{{ $LoggedUserInfo->username }}">
-                            <img src="{{ asset('images/icon_and_Images/profile.png') }}" width="50%" class="dropbtn3">
-                        </a>
-                    </div>
-                    <div class="col-sm-2"></div>
-                    <div class="col-sm-4">
-                        <a class="logoutClass" href="{{ route('auth.Logout') }}">Logout</a>
-                    </div>
-                </div>
-
-            </menu>
+            <div class="account">
+                <x-nav-link :href="route('profile.edit', $user->username)" icon="user" :active="request()->routeIs('profile.*')"><span class="text-truncate">{{ $user->name }}</span></x-nav-link>
+                <x-theme-toggle />
+                <form method="post" action="{{ route('auth.Logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-quiet btn-icon" aria-label="Log out" title="Log out"><x-icon name="logout" /></button>
+                </form>
+            </div>
         </div>
-        <div class="main" id = "main">
-            {{ $main }}
-        </div>
-    </body>
-</html>
+    </aside>
+
+    <div class="shell">
+        <main id="main" class="content" tabindex="-1">
+            <div class="page-head">
+                <h1>{{ $title }}</h1>
+                {{ $actions ?? '' }}
+            </div>
+            <x-flash />
+            {{ $slot }}
+        </main>
+    </div>
+
+    <x-confirm-dialog />
+</x-html>

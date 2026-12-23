@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -23,24 +23,9 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
-        'last_login_at',
-        'last_login_ip',
     ];
 
     protected $table = 'user';
-    public $timestamps = true;
-
-    /**
-     * The user has been authenticated.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  mixed  $user
-     * @return mixed
-     */
-    protected function authenticated(Request $request, $user)
-    {
-        //
-    }
 
     /**
      * The attributes that should be hidden for arrays.
@@ -58,10 +43,22 @@ class User extends Authenticatable
      * @var array
      */
     protected $casts = [
-        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
     ];
 
-    public function post(){
+    public function posts(): HasMany
+    {
         return $this->hasMany(Post::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(Gallery::class);
+    }
+
+    /** Categorie create dall'utente (tabella "gestione"). */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'gestione')->withTimestamps();
     }
 }
