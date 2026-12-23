@@ -26,7 +26,6 @@ class User extends Authenticatable
     ];
 
     protected $table = 'user';
-    public $timestamps = true;
 
     /**
      * The attributes that should be hidden for arrays.

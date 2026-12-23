@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Hash;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -38,12 +37,12 @@ abstract class TestCase extends BaseTestCase
 
     protected function createUser(string $username = 'anna'): User
     {
-        return User::create([
+        return User::factory()->create([
             'name' => ucfirst($username),
             'surname' => 'Rossi',
             'username' => $username,
             'email' => "$username@example.test",
-            'password' => Hash::make(self::PASSWORD),
+            'password' => self::PASSWORD,
         ]);
     }
 

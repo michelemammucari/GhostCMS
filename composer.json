@@ -1,9 +1,10 @@
 {
-    "name": "laravel/laravel",
+    "name": "michelemammucari/ghostcms",
     "type": "project",
-    "description": "The Laravel Framework.",
+    "description": "CMS per blog ispirato a Ghost, realizzato con Laravel.",
     "keywords": [
-        "framework",
+        "cms",
+        "blog",
         "laravel"
     ],
     "license": "MIT",
@@ -24,8 +25,7 @@
     "autoload": {
         "psr-4": {
             "App\\": "app/",
-            "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {

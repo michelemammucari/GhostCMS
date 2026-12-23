@@ -260,4 +260,27 @@ class PostTest extends TestCase
         $this->assertSame('Published', $post->fresh()->type);
         $this->assertTrue($post->published_at->equalTo($post->fresh()->published_at));
     }
+
+    public function test_list_can_be_filtered(): void
+    {
+        $anna = $this->createUser();
+        $bruno = $this->createUser('bruno');
+        $travel = Category::create(['name' => 'Viaggi']);
+        $this->createPost($anna, ['title' => 'Post di Anna']);
+        $this->createPost($bruno, ['title' => 'Post di Bruno', 'tag' => 'mare', 'category_id' => $travel->id]);
+        $this->logIn($anna);
+
+        foreach (["author=$bruno->id", 'tag=mare', 'category=Viaggi'] as $filter) {
+            $this->get("/posts?$filter")->assertSee('Post di Bruno')->assertDontSee('Post di Anna');
+        }
+        $this->get('/posts?tag=mare&category=Motori')->assertSee('No posts match these filters');
+        $this->get('/drafts')->assertSee('Nothing here yet');
+    }
+
+    public function test_filters_do_not_reveal_drafts_of_others(): void
+    {
+        $this->createPost($this->createUser('bruno'), ['tag' => 'segreto', 'type' => 'Draft']);
+
+        $this->logIn($this->createUser())->get('/posts')->assertDontSee('segreto');
+    }
 }
