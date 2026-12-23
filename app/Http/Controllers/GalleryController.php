@@ -2,58 +2,49 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\User;
 use App\Models\Gallery;
+use App\Support\ImageStore;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class GalleryController extends Controller
 {
-    function gallery()
+    public function __construct(private readonly ImageStore $images) {}
+
+    public function index(Request $request): View
     {
-        $images = Gallery::all();
-        $data = ['LoggedUserInfo' => auth()->user()];
-        return view('blog.galleryView', ['images' => $images])->with($data);
+        return view('blog.galleryView', ['images' => $request->user()->images()->latest('id')->get()]);
     }
 
-    function addImageviews()
+    public function create(): View
     {
-        $data = ['LoggedUserInfo' => auth()->user()];
-        return view('blog.addImage')->with($data);
+        return view('blog.addImage');
     }
 
-    function upload(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'title' => 'required',
-            'image' => 'required|mimes:jpg,png,jpeg|max:5048',
+            'title' => ['required', 'string', 'max:255'],
+            'image' => ['required', ...ImageStore::RULES],
         ]);
 
-        $newImageName = uniqid() . '-' . $request->title . '.' . $request->image->extension();
-
-        $request->image->move(public_path('/images/uploadImages'), $newImageName);
-
-        $user_id = $request->input('user_id');
-
-        Gallery::create([
+        $request->user()->images()->create([
             'title' => $request->input('title'),
-            'image_path' => $newImageName,
-            'user_id' => $user_id,
+            'image_path' => $this->images->store($request->file('image')),
         ]);
 
-        return redirect('/gallery');
+        return redirect('/gallery')->with('message', 'Your image has been added!');
     }
 
-    /**
-     * remove the post from the database
-     * @param string $title
-     * @return \Illuminate\Http\Response
-     */
-
-    public function delete($title)
+    public function destroy(Gallery $image): RedirectResponse
     {
-        $post = Gallery::where('title', $title);
-        $post->delete();
+        Gate::authorize('delete', $image);
 
-        return back();
+        $image->delete();
+        $this->images->deleteIfUnused($image->image_path);
+
+        return redirect('/gallery')->with('message', 'Your image has been deleted.');
     }
 }

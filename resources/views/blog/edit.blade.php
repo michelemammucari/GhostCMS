@@ -45,7 +45,7 @@
 
                 <select name="category" id="category" class="btnCategory" value="">
                     <option value="">Select a category:</option>
-                    @foreach($category as $category)
+                    @foreach($categories as $category)
                         <option value="{{ $category->id }}">{{ $category->name }}</option>
                     @endforeach
                 </select>

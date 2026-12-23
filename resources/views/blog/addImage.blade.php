@@ -21,7 +21,7 @@
         <div class="col-sm-3"></div>
         <div class="addImage col-sm-6">
             <h1 style="text-align:center;font-weight:bold">Add an image </h1>
-            <form action="{{ route('gallery.Upload') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('gallery.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <input type="text" name="user_id" value="{{ $LoggedUserInfo['id'] }}" style="display: none"> <br>
 

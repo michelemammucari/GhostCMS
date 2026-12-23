@@ -13,17 +13,17 @@
                                     <th class="subTitleCategoryPosts">CATEGORY</th>
                                     <th class="textTables" style="text-align:center">NO. OF POSTS</th>
                                 </tr>
-                                @foreach($category as $category)
+                                @foreach($categories as $name => $total)
                                     <tr class="dataCategoryPosts">
                                         <td>
-                                            <a href="/posts/category/{{ $category->name }}" class="tagTitlePost">
-                                                {{ $category->name }}
+                                            <a href="{{ route('categories.show', $name) }}" class="tagTitlePost">
+                                                {{ $name }}
                                             </a>
                                         </td>
                                         <td style="text-align:center">
                                             <a class="numberTagPost" href="#">
-                                                {{ $category->total }}
-                                                @if($category->total > 1)
+                                                {{ $total }}
+                                                @if($total > 1)
                                                     posts
                                                 @else
                                                     post

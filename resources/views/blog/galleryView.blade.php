@@ -26,10 +26,10 @@
                     @if ($LoggedUserInfo->id == $image->user_id)
                 <div class="col-sm-6" style="margin-top:2%">
                     <div class="containerImages">
-                        <img src="{{ asset('/images/uploadImages/'.$image->image_path) }}" alt="Avatar" class="image">
+                        <img src="{{ $image->image_url }}" alt="Avatar" class="image">
                         <div class="middle">
                             <div class="textTitleImageGallery">{{ $image->title }}</div>
-                            <form method="post" action="/gallery/{{ $image->title }}/delete" style="text-align: center;">
+                            <form method="post" action="{{ route('gallery.destroy', $image) }}" style="text-align: center;">
                                 @csrf
                                 <button type="submit" class="btnDeleteGallery">
                                     Delete

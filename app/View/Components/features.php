@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\Component;
 use App\Models\User;
 use App\Models\Post;
-use App\Models\Gestione;
 
 class features extends Component
 {

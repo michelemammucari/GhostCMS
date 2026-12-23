@@ -24,7 +24,7 @@
                 <a href="/dashboard" class="comeBack">
                     <h1 style="font-weight:bold"> <img src="{{ asset('/images/sideNav/ghost.png') }}" style="width:10%"> Create a post </h1>
                 </a>
-                    <form action="{{ route('blog.Store') }}" method="POST" enctype="multipart/form-data">
+                    <form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <input type="text" name="user_id" value="{{ $LoggedUserInfo['id'] }}" style="display: none;"> <br>
 
@@ -44,10 +44,8 @@
 
                         <select name="category" id="category" class="btnCategory" value="{{ old('category') }}">
                             <option value="">Select a category:</option>
-                            @foreach($yourCategory as $category)
-                                @if($LoggedUserInfo->id == $category->id)
+                            @foreach($categories as $category)
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                @endif
                             @endforeach
                         </select>
                         <span class="text-danger">

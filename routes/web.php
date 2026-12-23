@@ -3,8 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\BlogController;
+use App\Http\Controllers\TagController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GalleryController;
 
 /*
@@ -40,23 +42,27 @@ Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function ()
     Route::post('/dashboard/{user:username}/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/site', fn () => view('site'))->name('site.preview');
 
-    Route::get('/blog/create', [BlogController::class, 'create']);
-    Route::post('/blog/store', [BlogController::class, 'store'])->name('blog.Store');
-    Route::get('/posts', [BlogController::class, 'postsView'])->name('blog.Post');
-    Route::get('/drafts', [BlogController::class, 'draftsView'])->name('blog.Drafts');
-    Route::get('/scheduled', [BlogController::class, 'scheduledView'])->name('blog.Scheduled');
-    Route::get('/published', [BlogController::class, 'publishedView'])->name('blog.Published');
-    Route::get('/tags', [BlogController::class, 'tagView'])->name('blog.Tag');
-    Route::get('/tags/{tag}', [BlogController::class, 'showTags'])->name('blog.ShowTags');
-    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.Show');
-    Route::get('/blog/{slug}/edit', [BlogController::class, 'edit'])->name('blog.Edit');
-    Route::post('/blog/{slug}/update', [BlogController::class, 'update'])->name('blog.Update');
-    Route::post('/blog/{slug}/delete', [BlogController::class, 'delete'])->name('blog.Delete');
-    Route::get('/gallery', [GalleryController::class, 'gallery']);
-    Route::get('/gallery/add', [GalleryController::class, 'addImageviews']);
-    Route::post('/gallery/{title}/delete', [GalleryController::class, 'delete']);
-    Route::post('/gallery/add/upload', [GalleryController::class, 'upload'])->name('gallery.Upload');
-    Route::get('/posts/category', [BlogController::class, 'categoryView'])->name('blog.Category');
-    Route::post('/posts/category/add', [BlogController::class, 'addCategory'])->name('blog.AddCategory');
-    Route::get('/posts/category/{name}', [BlogController::class, 'showCategory'])->name('blog.showCategory');
+    Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
+    Route::get('/drafts', [PostController::class, 'drafts'])->name('posts.drafts');
+    Route::get('/scheduled', [PostController::class, 'scheduled'])->name('posts.scheduled');
+    Route::get('/published', [PostController::class, 'published'])->name('posts.published');
+
+    Route::get('/blog/create', [PostController::class, 'create'])->name('posts.create');
+    Route::post('/blog/store', [PostController::class, 'store'])->name('posts.store');
+    Route::get('/blog/{post:slug}', [PostController::class, 'show'])->name('posts.show');
+    Route::get('/blog/{post:slug}/edit', [PostController::class, 'edit'])->name('posts.edit');
+    Route::post('/blog/{post:slug}/update', [PostController::class, 'update'])->name('posts.update');
+    Route::post('/blog/{post:slug}/delete', [PostController::class, 'destroy'])->name('posts.destroy');
+
+    // Tag e categorie sono testo libero e possono contenere una barra.
+    Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
+    Route::get('/tags/{tag}', [TagController::class, 'show'])->where('tag', '.+')->name('tags.show');
+    Route::get('/posts/category', [CategoryController::class, 'index'])->name('categories.index');
+    Route::post('/posts/category/add', [CategoryController::class, 'store'])->name('categories.store');
+    Route::get('/posts/category/{name}', [CategoryController::class, 'show'])->where('name', '.+')->name('categories.show');
+
+    Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+    Route::get('/gallery/add', [GalleryController::class, 'create'])->name('gallery.create');
+    Route::post('/gallery/add/upload', [GalleryController::class, 'store'])->name('gallery.store');
+    Route::post('/gallery/{image}/delete', [GalleryController::class, 'destroy'])->name('gallery.destroy');
 });

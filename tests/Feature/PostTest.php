@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Post;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class PostTest extends TestCase
@@ -90,5 +91,122 @@ class PostTest extends TestCase
 
         $category = Category::where('name', 'Viaggi')->first();
         $this->assertDatabaseHas('gestione', ['user_id' => $user->id, 'category_id' => $category->id]);
+    }
+
+    public function test_posts_of_others_cannot_be_read_as_draft_nor_changed(): void
+    {
+        $anna = $this->createUser();
+        $draft = $this->createPost($anna, ['title' => 'Bozza segreta', 'type' => 'Draft']);
+        $live = $this->createPost($anna, ['title' => 'Pubblico']);
+        $this->logIn($this->createUser('bruno'));
+
+        $this->get('/blog/pubblico')->assertOk();
+        $this->get('/blog/bozza-segreta')->assertNotFound();
+        foreach ([$draft, $live] as $post) {
+            $this->get("/blog/$post->slug/edit")->assertForbidden();
+            $this->post("/blog/$post->slug/update", $this->form(['title' => 'Rubato']))->assertForbidden();
+            $this->post("/blog/$post->slug/delete")->assertForbidden();
+        }
+
+        $this->assertSame(['Bozza segreta', 'Pubblico'], $anna->posts()->orderBy('id')->pluck('title')->all());
+    }
+
+    public function test_author_is_always_the_logged_user(): void
+    {
+        $bruno = $this->createUser('bruno');
+        $anna = $this->createUser();
+
+        $this->logIn($anna)->post('/blog/store', $this->form(['user_id' => $bruno->id]));
+
+        $this->assertSame($anna->id, Post::first()->user_id);
+    }
+
+    public function test_form_offers_the_users_categories_with_their_own_id(): void
+    {
+        $user = $this->createUser();
+        Category::create(['name' => 'Altrui']);
+        $this->logIn($user)->post('/posts/category/add', ['name' => 'Viaggi']);
+        $id = Category::where('name', 'Viaggi')->value('id');
+
+        $this->assertNotSame($user->id, $id);
+        $this->get('/blog/create')->assertSee('<option value="'.$id.'"', false)->assertDontSee('Altrui');
+    }
+
+    public function test_new_category_is_listed_before_having_posts(): void
+    {
+        $this->logIn($this->createUser())->post('/posts/category/add', ['name' => 'Viaggi']);
+
+        $this->get('/posts/category')->assertSee('Viaggi');
+    }
+
+    public function test_categories_added_in_a_row_are_all_linked_to_the_user(): void
+    {
+        $user = $this->createUser();
+        $this->logIn($user);
+        foreach (['Tech', 'Viaggi', 'Cucina', 'Cucina'] as $name) {
+            $this->post('/posts/category/add', ['name' => $name]);
+        }
+
+        $this->assertSame(['Tech', 'Viaggi', 'Cucina'], $user->categories()->orderBy('category.id')->pluck('name')->all());
+    }
+
+    public function test_editing_keeps_slug_and_image_when_they_are_not_changed(): void
+    {
+        $user = $this->createUser();
+        $this->logIn($user)->post('/blog/store', $this->form(['image' => UploadedFile::fake()->image('a.jpg')]));
+        $post = Post::first();
+        $path = public_path('images/uploadImages/'.$post->image_path);
+        $this->assertFileExists($path);
+
+        $this->post("/blog/$post->slug/update", $this->form(['description' => 'Nuovo testo']));
+
+        $this->assertSame($post->slug, $post->fresh()->slug);
+        $this->assertSame($post->image_path, $post->fresh()->image_path);
+        $this->assertSame('Nuovo testo', $post->fresh()->description);
+
+        $this->post("/blog/$post->slug/update", $this->form(['remove_image' => '1']));
+        $this->assertNull($post->fresh()->image_url);
+        $this->assertFileDoesNotExist($path);
+    }
+
+    public function test_post_images_must_be_images(): void
+    {
+        $this->logIn($this->createUser());
+        foreach (['pagina.html' => '<script>alert(1)</script>', 'shell.php' => '<?php echo 1;', 'x.svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>'] as $name => $content) {
+            $this->post('/blog/store', $this->form(['image' => UploadedFile::fake()->createWithContent($name, $content)]))
+                ->assertSessionHasErrors('image');
+        }
+
+        $this->assertSame(0, Post::count());
+    }
+
+    public function test_only_own_gallery_images_can_be_used(): void
+    {
+        $bruno = $this->createUser('bruno');
+        $bruno->images()->create(['title' => 'Foto', 'image_path' => 'bruno.jpg']);
+
+        $this->logIn($this->createUser())->post('/blog/store', $this->form(['imageGallery' => 'bruno.jpg']))
+            ->assertSessionHasErrors('imageGallery');
+    }
+
+    public function test_missing_post_is_a_404(): void
+    {
+        $this->logIn($this->createUser());
+
+        $this->get('/blog/non-esiste')->assertNotFound();
+        $this->get('/blog/non-esiste/edit')->assertNotFound();
+        $this->get('/posts/category/non-esiste')->assertNotFound();
+    }
+
+    public function test_difficult_titles_and_tags_still_get_a_working_address(): void
+    {
+        $user = $this->createUser();
+        $this->logIn($user);
+        foreach (['Create', '!!!', 'C#/slash'] as $title) {
+            $this->post('/blog/store', $this->form(['title' => $title, 'tag' => 'a/b']));
+            $this->get('/blog/'.Post::latest('id')->value('slug'))->assertOk()->assertSee($title);
+        }
+
+        $this->get(route('tags.show', 'a/b'))->assertOk()->assertSee('C#/slash');
     }
 }

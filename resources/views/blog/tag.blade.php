@@ -14,10 +14,10 @@
                                 <th class="textTables" style="text-align:center">SLUG</th>
                                 <th class="textTables" style="text-align:center">NO. OF POSTS</th>
                             </tr>
-                            @foreach ($posts as $post)
+                            @foreach ($tags as $post)
                             <tr class="dataTabPosts">
                                 <td>
-                                    <a href="/tags/{{ $post->tag }}" class="tagTitlePost"> {{ $post->tag }}</a><br>
+                                    <a href="{{ route('tags.show', $post->tag) }}" class="tagTitlePost"> {{ $post->tag }}</a><br>
                                 </td>
                                 <td style="text-align:center">
                                     <p>{{ $post->tag }}</p>

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -45,7 +47,19 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    public function post(){
+    public function posts(): HasMany
+    {
         return $this->hasMany(Post::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(Gallery::class);
+    }
+
+    /** Categorie create dall'utente (tabella "gestione"). */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'gestione')->withTimestamps();
     }
 }

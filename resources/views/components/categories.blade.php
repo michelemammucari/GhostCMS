@@ -21,7 +21,7 @@
             <div class="dropdown4">
                 <button onclick="myFunction()" class="dropbtn4">Add Category</button>
                 <div id="myDropdown4" class="dropdown-content4">
-                    <form action="{{ route('blog.AddCategory') }}" method="post" enctype="multipart/form-data" style="text-align:right;">
+                    <form action="{{ route('categories.store') }}" method="post" enctype="multipart/form-data" style="text-align:right;">
                         @csrf
                         <input type="text" name="name" placeholder="Your category...">
                         <input type="text" name="user_id" value="{{ $LoggedUserInfo['id'] }}" style="display: none"xxw>

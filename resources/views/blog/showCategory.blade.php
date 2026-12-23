@@ -14,18 +14,18 @@
                                     <th class="textTables" style="text-align:center">STATUS</th>
                                     <th class="textTables" style="text-align:center">CATEGORY</th>
                                 </tr>
-                                @foreach($category as $category)
+                                @foreach($posts as $post)
                                     <tr class="dataCategoryPosts">
                                         <td>
-                                            <a href="/blog/{{ $category->slug }}" class="tagTitlePost">
-                                                {{ $category->title }}
+                                            <a href="/blog/{{ $post->slug }}" class="tagTitlePost">
+                                                {{ $post->title }}
                                             </a>
                                         </td>
                                         <td style="text-align:center">
-                                                <p> {{ $category->type }} </p>
+                                                <p> {{ $post->type }} </p>
                                         </td>
                                         <td style="text-align:center">
-                                                <p> {{ $category->name }} </p>
+                                                <p> {{ $name }} </p>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -2,40 +2,72 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Support\ImageStore;
 use Cviebrock\EloquentSluggable\Sluggable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Post extends Model
 {
-    use HasFactory;
     use Sluggable;
 
+    public const TYPES = ['Draft', 'Scheduled', 'Published'];
+
+    /** La colonna image_path non ammette NULL: "null" significa senza immagine. */
+    public const NO_IMAGE = 'null';
+
+    protected $attributes = ['image_path' => self::NO_IMAGE];
+
     protected $fillable = [
-        'slug',
-        'title',
-        'tag',
-        'description',
-        'image_path',
-        'type',
-        'user_id',
-        'category_id'
+        'slug', 'title', 'tag', 'description', 'image_path', 'type', 'user_id', 'category_id',
     ];
 
-    //in sostanza la foreign key dell'utente
-    public function user(){
+    protected $casts = ['user_id' => 'integer', 'category_id' => 'integer'];
+
+    public function user(): BelongsTo
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function category(){
+    public function category(): BelongsTo
+    {
         return $this->belongsTo(Category::class);
     }
 
-    public function sluggable(): array{
-        return [
-          'slug'=> [
-              'source'=> 'title'
-          ]
-        ];
+    public function sluggable(): array
+    {
+        return ['slug' => [
+            'source' => 'title',
+            // Un titolo di soli simboli darebbe un indirizzo vuoto; "create" è già una pagina.
+            'method' => fn (string $title, string $separator) => Str::slug($title, $separator) ?: 'post',
+            'reserved' => ['create'],
+        ]];
+    }
+
+    /** Post che tutti gli utenti possono leggere. */
+    public function scopeLive(Builder $query): void
+    {
+        $query->where('type', 'Published');
+    }
+
+    /** Post pubblicati più quelli dell'utente, in qualsiasi stato. */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $query) => $query->live()->orWhere('user_id', $user->id));
+    }
+
+    public function isLive(): bool
+    {
+        return $this->type === 'Published';
+    }
+
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->image_path === self::NO_IMAGE
+            ? null
+            : asset(ImageStore::DIRECTORY.'/'.rawurlencode($this->image_path)));
     }
 }
