@@ -9,7 +9,7 @@
         <a href="{{ route('posts.create') }}" class="btn btn-ink btn-icon" aria-label="New post"><x-icon name="plus" /></a>
     </header>
 
-    <div class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Menu">
+    <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Menu">
         <div class="sidebar-body">
             <div class="d-flex align-items-center justify-content-between">
                 <a href="{{ route('dashboard') }}" class="brand"><img src="{{ asset('images/sideNav/ghost.png') }}" alt="" class="logo-dark-ink"> Ghost</a>
@@ -49,7 +49,7 @@
                 </form>
             </div>
         </div>
-    </div>
+    </aside>
 
     <div class="shell">
         <main id="main" class="content" tabindex="-1">

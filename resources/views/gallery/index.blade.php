@@ -8,7 +8,7 @@
         <ul class="gallery">
             @foreach ($images as $image)
                 <li class="panel">
-                    <img src="{{ $image->image_url }}" alt="{{ $image->title }}" loading="lazy">
+                    <img src="{{ $image->image_url }}" alt="" loading="lazy">
                     <div class="gallery-caption">
                         {{ $image->title }}
                         <form method="post" action="{{ route('gallery.destroy', $image) }}" data-confirm="“{{ $image->title }}” will be removed from your gallery.">

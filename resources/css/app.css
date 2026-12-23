@@ -17,6 +17,7 @@
     --ghost-button: var(--ghost-ink);
     --ghost-button-hover: #000;
     --ghost-button-text: #fff;
+    --ghost-danger: #b02a37;
     --ghost-draft: #99004a;
     --ghost-draft-bg: #ffe0ef;
     --ghost-scheduled: #2c5c00;
@@ -37,6 +38,7 @@
     --ghost-button: #f1f4f4;
     --ghost-button-hover: #fff;
     --ghost-button-text: #1b2123;
+    --ghost-danger: #f1909a;
     --ghost-draft: #ffb0d5;
     --ghost-draft-bg: #4d1a34;
     --ghost-scheduled: #c3f08d;
@@ -133,6 +135,8 @@ a:hover {
     --bs-btn-disabled-color: var(--ghost-muted);
     --bs-btn-disabled-border-color: var(--bs-border-color);
 }
+
+.btn-outline-danger { --bs-btn-color: var(--ghost-danger); --bs-btn-border-color: var(--ghost-danger); }
 
 .btn-icon { width: 2.75rem; padding: 0; }
 
