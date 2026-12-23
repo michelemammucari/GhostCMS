@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use Facade\FlareClient\View;
 use App\Models\User;
 use Illuminate\Support\ServiceProvider;
 

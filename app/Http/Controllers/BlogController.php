@@ -9,7 +9,6 @@ use App\Models\Category;
 use App\Models\Gestione;
 use Illuminate\Http\Request;
 use Cviebrock\EloquentSluggable\Services\SlugService;
-use Facade\FlareClient\View;
 use Illuminate\Support\Facades\DB;
 
 
