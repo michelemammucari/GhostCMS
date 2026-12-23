@@ -9,6 +9,6 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
-        return view('welcome', ['utenti' => User::oldest('id')->take(5)->get()]);
+        return view('dashboard', ['members' => User::oldest('id')->take(5)->get()]);
     }
 }

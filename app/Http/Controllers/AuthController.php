@@ -14,12 +14,12 @@ class AuthController extends Controller
 {
     public function login(): View
     {
-        return view('auth.Login');
+        return view('auth.login');
     }
 
     public function register(): View
     {
-        return view('auth.Register');
+        return view('auth.register');
     }
 
     public function save(RegisterRequest $request): RedirectResponse

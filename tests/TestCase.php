@@ -21,6 +21,7 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
 
         // Gli upload dei test finiscono in una cartella temporanea, non in public/.
         $this->publicPath = sys_get_temp_dir().'/ghostcms-'.uniqid();

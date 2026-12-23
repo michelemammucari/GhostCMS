@@ -23,7 +23,7 @@ class CategoryController extends Controller
             ->groupBy('name')
             ->map->sum('total');
 
-        return view('blog.category', ['categories' => $categories]);
+        return view('categories.index', ['categories' => $categories]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -41,7 +41,7 @@ class CategoryController extends Controller
         $ids = Category::where('name', $name)->pluck('id');
         abort_if($ids->isEmpty(), 404);
 
-        return view('blog.showCategory', [
+        return view('categories.show', [
             'name' => $name,
             'posts' => Post::live()->whereIn('category_id', $ids)->with('user')->latest('updated_at')->get(),
         ]);

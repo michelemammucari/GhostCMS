@@ -14,7 +14,7 @@ class ProfileController extends Controller
     {
         abort_unless($user->is($request->user()), 403);
 
-        return view('auth.editProfile', ['user' => $user]);
+        return view('profile.edit', ['user' => $user]);
     }
 
     public function update(ProfileRequest $request, User $user): RedirectResponse

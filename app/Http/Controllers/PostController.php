@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PostRequest;
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\User;
 use App\Support\ImageStore;
 use Cviebrock\EloquentSluggable\Services\SlugService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,32 +20,54 @@ class PostController extends Controller
 
     public function index(Request $request): View
     {
-        return $this->list('blog.post', Post::visibleTo($request->user()));
+        return $this->list($request, Post::visibleTo($request->user()), 'Posts', 'Write something and it will show up here.');
     }
 
     public function drafts(Request $request): View
     {
-        return $this->list('blog.drafts', $request->user()->posts()->where('type', 'Draft'));
+        return $this->list($request, $request->user()->posts()->where('type', 'Draft')->getQuery(), 'Drafts', 'Posts you save as drafts stay here until you publish them.');
     }
 
     public function scheduled(Request $request): View
     {
-        return $this->list('blog.scheduled', $request->user()->posts()->pending());
+        return $this->list($request, $request->user()->posts()->pending()->getQuery(), 'Scheduled', 'Posts waiting for their publication date.');
     }
 
-    public function published(): View
+    public function published(Request $request): View
     {
-        return $this->list('blog.published', Post::live());
+        return $this->list($request, Post::live(), 'Published', 'No one has published anything yet.');
     }
 
-    private function list(string $view, $query): View
+    private function list(Request $request, Builder $query, string $title, string $emptyText): View
     {
-        return view($view, ['posts' => $query->with('user')->latest('updated_at')->get()]);
+        $filters = $request->validate([
+            'author' => ['nullable', 'integer'],
+            'tag' => ['nullable', 'string'],
+            'category' => ['nullable', 'string'],
+        ]);
+        $all = $query->with('user', 'category')->latest('updated_at')->latest('id')->get();
+
+        return view('posts.index', [
+            'title' => $title,
+            'emptyText' => $emptyText,
+            'filters' => $filters,
+            'hasPosts' => $all->isNotEmpty(),
+            'options' => [
+                'authors' => $all->pluck('user')->unique('id')->mapWithKeys(fn (User $user) => [$user->id => "$user->name $user->surname"])->sort(),
+                'tags' => $all->pluck('tag')->unique()->sort(),
+                'categories' => $all->pluck('category.name')->unique()->sort(),
+            ],
+            'posts' => $all
+                ->when($filters['author'] ?? null, fn ($posts, $author) => $posts->where('user_id', (int) $author))
+                ->when($filters['tag'] ?? null, fn ($posts, $tag) => $posts->where('tag', $tag))
+                ->when($filters['category'] ?? null, fn ($posts, $category) => $posts->where('category.name', $category)),
+        ]);
     }
 
     public function create(Request $request): View
     {
-        return view('blog.createPost', [
+        return view('posts.form', [
+            'post' => new Post,
             'gallery' => $request->user()->images,
             'categories' => $request->user()->categories()->orderBy('name')->get(),
         ]);
@@ -62,14 +86,14 @@ class PostController extends Controller
     {
         Gate::authorize('view', $post);
 
-        return view('blog.show', ['post' => $post->load('user', 'category')]);
+        return view('posts.show', ['post' => $post->load('user', 'category')]);
     }
 
     public function edit(Request $request, Post $post): View
     {
         Gate::authorize('update', $post);
 
-        return view('blog.edit', [
+        return view('posts.form', [
             'post' => $post,
             'gallery' => $request->user()->images,
             'categories' => Category::orderBy('name')->get(),

@@ -20,7 +20,7 @@ use App\Http\Controllers\GalleryController;
 |
 */
 
-Route::get('/YourSite', fn () => view('viewSite'))->name('site.public');
+Route::get('/YourSite', fn () => view('site.public'))->name('site.public');
 
 Route::middleware('guest')->group(function () {
     Route::get('/', [AuthController::class, 'login'])->name('login');
@@ -40,7 +40,7 @@ Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function ()
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/dashboard/{user:username}', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/dashboard/{user:username}/update', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/site', fn () => view('site'))->name('site.preview');
+    Route::get('/site', fn () => view('site.preview'))->name('site.preview');
 
     Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
     Route::get('/drafts', [PostController::class, 'drafts'])->name('posts.drafts');

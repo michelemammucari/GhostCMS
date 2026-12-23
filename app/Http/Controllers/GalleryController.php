@@ -15,12 +15,12 @@ class GalleryController extends Controller
 
     public function index(Request $request): View
     {
-        return view('blog.galleryView', ['images' => $request->user()->images()->latest('id')->get()]);
+        return view('gallery.index', ['images' => $request->user()->images()->latest('id')->get()]);
     }
 
     public function create(): View
     {
-        return view('blog.addImage');
+        return view('gallery.create');
     }
 
     public function store(Request $request): RedirectResponse
