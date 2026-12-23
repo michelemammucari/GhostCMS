@@ -29,7 +29,7 @@
             <div class="row">
                     @if( $post->image_path == 'null')
                     <div class="col-sm-12">
-                        <h5>Type of post: <span style="font-weight: bold">{{ $post->type }}</span></h5>
+                        <h5>Type of post: <span style="font-weight: bold">{{ $post->status }}</span></h5>
                         <h5>Tag:<span style="font-weight: bold">{{ $post->tag }}</span> </h5>
                         <h5>Category:<span style="font-weight: bold">{{ $post->category->name }}</span></h5>
                         <p>{{ $post->description }}</p>
@@ -49,7 +49,7 @@
                         </figure>
                     </div>
                     <div class="col-sm-4">
-                        <h5>Type of post: <span style="font-weight: bold">{{ $post->type }}</span></h5>
+                        <h5>Type of post: <span style="font-weight: bold">{{ $post->status }}</span></h5>
                         <h5>Tag:<span style="font-weight: bold">{{ $post->tag }}</span> </h5>
                         <h5>Category:<span style="font-weight: bold">{{ $post->category->name }}</span></h5>
                         <p>{{ $post->description }}</p>

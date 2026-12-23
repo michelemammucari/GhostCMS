@@ -14,7 +14,7 @@
                             </tr>
 
                             @foreach($posts as $post)
-                                @if ($LoggedUserInfo->id == $post->user->id && $post->type == 'Draft')
+                                @if ($LoggedUserInfo->id == $post->user->id && $post->status == 'Draft')
                                     <tr class="dataTabPosts">
 
                                         <td>
@@ -28,9 +28,9 @@
                                                 </span> Created on {{ date('jS M Y',strtotime($post->updated_at)) }}
                                             </span>
                                         </td>
-                                        <td> <span class="typePost2"> {{ $post->type }} </span></td>
+                                        <td> <span class="typePost2"> {{ $post->status }} </span></td>
                                     </tr>
-                                @elseif($LoggedUserInfo->id == $post->user_id && $post->type == 'Draft')
+                                @elseif($LoggedUserInfo->id == $post->user_id && $post->status == 'Draft')
                                     <tr class="dataTabPosts">
 
                                         <td>
@@ -44,7 +44,7 @@
                                                 </span> Created on {{ date('jS M Y',strtotime($post->updated_at)) }}
                                             </span>
                                         </td>
-                                        <td> <span class="typePost2"> {{ $post->type }} </span></td>
+                                        <td> <span class="typePost2"> {{ $post->status }} </span></td>
                                     </tr>
                                 @endif
                             @endforeach

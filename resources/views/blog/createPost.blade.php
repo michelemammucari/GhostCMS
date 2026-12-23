@@ -76,7 +76,12 @@
                             <option value="Draft">Draft</option>
                             <option value="Scheduled">Scheduled</option>
                             <option value="Published">Published</option>
-                        </select> <br>
+                        </select>
+                        <label>Publish on ({{ config('app.timezone') }})
+                            <input type="datetime-local" name="published_at" value="{{ old('published_at') }}">
+                        </label>
+                        <span class="text-danger">@error('published_at'){{ $message }}@enderror</span>
+ <br>
                         <span class="text-danger">
                             @error('type')
                             {{ $message }}

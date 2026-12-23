@@ -209,4 +209,55 @@ class PostTest extends TestCase
 
         $this->get(route('tags.show', 'a/b'))->assertOk()->assertSee('C#/slash');
     }
+
+    public function test_scheduled_post_goes_public_at_its_date(): void
+    {
+        $anna = $this->createUser();
+        $bruno = $this->createUser('bruno');
+        $this->actingAs($anna)->post('/blog/store', $this->form([
+            'title' => 'Programmato', 'type' => 'Scheduled', 'published_at' => now()->addDay()->format('Y-m-d\TH:i'),
+        ]))->assertRedirect('/posts');
+
+        $this->get('/scheduled')->assertSee('Programmato');
+        $this->actingAs($bruno)->get('/published')->assertDontSee('Programmato');
+        $this->get('/blog/programmato')->assertNotFound();
+
+        $this->travel(2)->days();
+
+        $this->get('/published')->assertSee('Programmato');
+        $this->get('/blog/programmato')->assertOk();
+        $this->get('/tags')->assertSee('moto');
+        $this->actingAs($anna)->get('/scheduled')->assertDontSee('Programmato');
+    }
+
+    public function test_scheduling_needs_a_future_date(): void
+    {
+        $this->logIn($this->createUser());
+
+        foreach ([null, now()->subHour()->format('Y-m-d\TH:i')] as $date) {
+            $this->post('/blog/store', $this->form(['type' => 'Scheduled', 'published_at' => $date]))
+                ->assertSessionHasErrors('published_at');
+        }
+    }
+
+    public function test_old_scheduled_posts_without_a_date_stay_scheduled(): void
+    {
+        $user = $this->createUser();
+        $this->createPost($user, ['title' => 'Vecchio', 'type' => 'Scheduled']);
+        $this->logIn($user);
+
+        $this->get('/scheduled')->assertSee('Vecchio');
+        $this->get('/published')->assertDontSee('Vecchio');
+    }
+
+    public function test_editing_a_public_post_keeps_its_publication_date(): void
+    {
+        $user = $this->createUser();
+        $post = $this->createPost($user, ['type' => 'Scheduled', 'published_at' => now()->subWeek()->startOfSecond()]);
+
+        $this->logIn($user)->post("/blog/$post->slug/update", $this->form(['type' => 'Published']));
+
+        $this->assertSame('Published', $post->fresh()->type);
+        $this->assertTrue($post->published_at->equalTo($post->fresh()->published_at));
+    }
 }

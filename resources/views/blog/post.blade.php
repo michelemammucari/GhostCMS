@@ -26,15 +26,15 @@
                                     </span>
                                 </td>
 
-                                    @if ($post->type == 'Published')
-                                        <td> <span class="typePost"> {{ $post->type }} </span></td>
-                                    @elseif ($post->type == 'Draft')
-                                        <td> <span class="typePost2"> {{ $post->type }} </span></td>
-                                    @elseif ($post->type == 'Scheduled')
-                                        <td> <span class="typePost3"> {{ $post->type }} </span></td>
+                                    @if ($post->status == 'Published')
+                                        <td> <span class="typePost"> {{ $post->status }} </span></td>
+                                    @elseif ($post->status == 'Draft')
+                                        <td> <span class="typePost2"> {{ $post->status }} </span></td>
+                                    @elseif ($post->status == 'Scheduled')
+                                        <td> <span class="typePost3"> {{ $post->status }} </span></td>
                                     @endif
 
-                                @elseif ($LoggedUserInfo->id != $post->user->id && $post->type == 'Published')
+                                @elseif ($LoggedUserInfo->id != $post->user->id && $post->status == 'Published')
 
                                     <td>
                                         <span class="titlePost"><a href="/blog/{{ $post->slug }}" class="linkPost" style="color:#808080"> {{ $post->title }}</a><br> </span>
@@ -46,12 +46,12 @@
                                         </span>
                                     </td>
 
-                                    @if ($post->type == 'Published')
-                                        <td> <span class="typePost"> {{ $post->type }} </span></td>
-                                    @elseif ($post->type == 'Draft')
-                                        <td> <span class="typePost2"> {{ $post->type }} </span></td>
-                                    @elseif ($post->type == 'Scheduled')
-                                        <td> <span class="typePost3"> {{ $post->type }} </span></td>
+                                    @if ($post->status == 'Published')
+                                        <td> <span class="typePost"> {{ $post->status }} </span></td>
+                                    @elseif ($post->status == 'Draft')
+                                        <td> <span class="typePost2"> {{ $post->status }} </span></td>
+                                    @elseif ($post->status == 'Scheduled')
+                                        <td> <span class="typePost3"> {{ $post->status }} </span></td>
                                     @endif
 
                                 @endif

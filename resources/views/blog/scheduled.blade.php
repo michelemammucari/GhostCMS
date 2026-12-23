@@ -14,7 +14,7 @@
                             </tr>
 
                             @foreach($posts as $post)
-                                @if ($LoggedUserInfo->id == $post->user->id && $post->type == 'Scheduled')
+                                @if ($LoggedUserInfo->id == $post->user->id && $post->status == 'Scheduled')
                                     <tr class="dataTabPosts">
 
                                         <td>
@@ -28,7 +28,7 @@
                                                 </span> Created on {{ date('jS M Y',strtotime($post->updated_at)) }}
                                             </span>
                                         </td>
-                                        <td> <span class="typePost3"> {{ $post->type }} </span></td>
+                                        <td> <span class="typePost3"> {{ $post->status }} </span></td>
                                     </tr>
                                 @endif
                             @endforeach

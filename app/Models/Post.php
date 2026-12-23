@@ -22,10 +22,10 @@ class Post extends Model
     protected $attributes = ['image_path' => self::NO_IMAGE];
 
     protected $fillable = [
-        'slug', 'title', 'tag', 'description', 'image_path', 'type', 'user_id', 'category_id',
+        'slug', 'title', 'tag', 'description', 'image_path', 'type', 'published_at', 'user_id', 'category_id',
     ];
 
-    protected $casts = ['user_id' => 'integer', 'category_id' => 'integer'];
+    protected $casts = ['user_id' => 'integer', 'category_id' => 'integer', 'published_at' => 'datetime'];
 
     public function user(): BelongsTo
     {
@@ -47,10 +47,22 @@ class Post extends Model
         ]];
     }
 
-    /** Post che tutti gli utenti possono leggere. */
+    /**
+     * Post che tutti gli utenti possono leggere: i pubblicati e i programmati la cui data è passata.
+     * Il controllo avviene in lettura, quindi non serve alcun cron.
+     */
     public function scopeLive(Builder $query): void
     {
-        $query->where('type', 'Published');
+        $query->where(fn (Builder $query) => $query
+            ->where('type', 'Published')
+            ->orWhere(fn (Builder $query) => $query->where('type', 'Scheduled')->where('published_at', '<=', now())));
+    }
+
+    /** Programmati ancora in attesa, compresi quelli vecchi rimasti senza data. */
+    public function scopePending(Builder $query): void
+    {
+        $query->where('type', 'Scheduled')
+            ->where(fn (Builder $query) => $query->whereNull('published_at')->orWhere('published_at', '>', now()));
     }
 
     /** Post pubblicati più quelli dell'utente, in qualsiasi stato. */
@@ -61,7 +73,14 @@ class Post extends Model
 
     public function isLive(): bool
     {
-        return $this->type === 'Published';
+        return $this->type === 'Published'
+            || ($this->type === 'Scheduled' && $this->published_at?->lte(now()) === true);
+    }
+
+    /** Stato effettivo: un programmato la cui data è passata è a tutti gli effetti pubblicato. */
+    protected function status(): Attribute
+    {
+        return Attribute::get(fn () => $this->isLive() ? 'Published' : $this->type);
     }
 
     protected function imageUrl(): Attribute

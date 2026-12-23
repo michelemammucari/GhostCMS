@@ -28,7 +28,7 @@ class PostController extends Controller
 
     public function scheduled(Request $request): View
     {
-        return $this->list('blog.scheduled', $request->user()->posts()->where('type', 'Scheduled'));
+        return $this->list('blog.scheduled', $request->user()->posts()->pending());
     }
 
     public function published(): View

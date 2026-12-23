@@ -13,7 +13,7 @@
                                     <th style="text-align:center">STATUS</th>
                                 </tr>
                                 @foreach($posts as $post)
-                                    @if($post->type == 'Published')
+                                    @if($post->status == 'Published')
                                     <tr class="dataTabPosts">
                                         <td>
                                             <a  href="/blog/{{ $post->slug }}"  class="tagTitlePost">
@@ -21,16 +21,16 @@
                                             </a>
                                         </td>
                                         <td style="text-align:center">
-                                            {{ $post->type }}
+                                            {{ $post->status }}
                                         </td>
                                     </tr>
-                                    @elseif($LoggedUserInfo->id == $post->user_id && $post->type == 'Draft')
+                                    @elseif($LoggedUserInfo->id == $post->user_id && $post->status == 'Draft')
                                         <tr class="dataTabPosts">
                                             <td>
                                                 {{ $post->title }}
                                             </td>
                                             <td style="text-align:center">
-                                                {{ $post->type }}
+                                                {{ $post->status }}
                                             </td>
                                         </tr>
                                     @endif

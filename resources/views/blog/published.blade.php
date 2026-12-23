@@ -14,7 +14,7 @@
                             </tr>
 
                             @foreach($posts as $post)
-                            @if ($post->type == 'Published')
+                            @if ($post->status == 'Published')
                             <tr class="dataTabPosts">
 
                                 <td>
@@ -28,7 +28,7 @@
                                         </span> Created on {{ date('jS M Y',strtotime($post->updated_at)) }}
                                     </span>
                                 </td>
-                                <td> <span class="typePost"> {{ $post->type }} </span></td>
+                                <td> <span class="typePost"> {{ $post->status }} </span></td>
                             </tr>
 
                             @endif

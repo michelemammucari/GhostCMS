@@ -22,7 +22,7 @@
                                             </a>
                                         </td>
                                         <td style="text-align:center">
-                                                <p> {{ $post->type }} </p>
+                                                <p> {{ $post->status }} </p>
                                         </td>
                                         <td style="text-align:center">
                                                 <p> {{ $name }} </p>
