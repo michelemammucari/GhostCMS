@@ -25,7 +25,7 @@ abstract class TestCase extends BaseTestCase
         // Gli upload dei test finiscono in una cartella temporanea, non in public/.
         $this->publicPath = sys_get_temp_dir().'/ghostcms-'.uniqid();
         File::makeDirectory($this->publicPath);
-        $this->app->instance('path.public', $this->publicPath);
+        $this->app->usePublicPath($this->publicPath);
     }
 
     protected function tearDown(): void

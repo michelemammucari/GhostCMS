@@ -16,7 +16,7 @@ class Gestione extends Model
     ];
 
     protected $table = 'gestione';
-    public $timestamps = 'true';
+    public $timestamps = true;
 
     public function user(){
         return $this->belongsTo(User::class);
