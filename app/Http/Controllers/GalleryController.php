@@ -11,13 +11,13 @@ class GalleryController extends Controller
     function gallery()
     {
         $images = Gallery::all();
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.galleryView', ['images' => $images])->with($data);
     }
 
     function addImageviews()
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.addImage')->with($data);
     }
 

@@ -16,31 +16,31 @@ class BlogController extends Controller
 {
     function postsView()
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.post', $data)->with('posts', Post::orderBy('updated_at', 'DESC',)->get());
     }
 
     function draftsView()
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.drafts', $data)->with('posts', Post::orderBy('updated_at', 'DESC',)->get());
     }
 
     function scheduledView()
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.scheduled', $data)->with('posts', Post::orderBy('updated_at', 'DESC',)->get());
     }
 
     function publishedView()
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.published', $data)->with('posts', Post::orderBy('updated_at', 'DESC',)->get());
     }
 
     function tagView()
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         $posts = DB::table('posts')
             ->select('tag', DB::raw('count(*) as total'))
             ->where('type', '=', 'Published')
@@ -58,7 +58,7 @@ class BlogController extends Controller
             ->groupByRaw('c.name')
             ->get();
 
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
 
         return view('blog.category', ['category' => $category])->with($data);
     }
@@ -73,7 +73,7 @@ class BlogController extends Controller
             ->select('c.name as name', 'u.id as id')
             ->get();
 
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
 
         return view('blog.createPost', ['gallery' => $gallery], ['yourCategory' => $yourCategory])->with($data);
     }
@@ -127,7 +127,7 @@ class BlogController extends Controller
 
     public function show($slug)
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.show', $data)->with('post', Post::where('slug', $slug)->first());
     }
 
@@ -138,7 +138,7 @@ class BlogController extends Controller
      */
     public function showTags($tag)
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         $posts = DB::table('posts as p')
             ->select('p.title as title', 'p.type as type', 'p.slug as slug', 'p.user_id as user_id')
             ->where('tag', '=', $tag)
@@ -154,7 +154,7 @@ class BlogController extends Controller
 
     public function showCategory($name)
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         $category = DB::table('posts as p')
             ->join('category as c', 'p.category_id', '=', 'c.id')
             ->select('p.slug as slug', 'p.title as title', 'p.type as type', 'c.name as name')
@@ -175,7 +175,7 @@ class BlogController extends Controller
     {
         $gallery = Gallery::all();
         $category = Category::all();
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('blog.edit', ['gallery' => $gallery], ['category' => $category])
             ->with('post', Post::where('slug', $slug)->first())
             ->with($data);

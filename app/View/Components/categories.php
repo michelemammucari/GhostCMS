@@ -26,7 +26,7 @@ class categories extends Component
      */
     public function render()
     {
-        $data = ['LoggedUserInfo'=>User::where('id','=',session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo'=>auth()->user()];
 
         $yourCategory = DB::table('user as u')
             ->join('gestione as g','u.id','=','g.user_id')

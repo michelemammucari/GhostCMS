@@ -24,7 +24,7 @@ class layout extends Component
      */
     public function render()
     {
-        $data = ['LoggedUserInfo' => User::where('id', '=', session('LoggedUser'))->first()];
+        $data = ['LoggedUserInfo' => auth()->user()];
         return view('components.layout', $data);
     }
 }

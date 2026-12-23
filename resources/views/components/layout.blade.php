@@ -109,7 +109,7 @@
                     </div>
                     <div class="col-sm-2"></div>
                     <div class="col-sm-4">
-                        <a class="logoutClass" href="{{ route('auth.Logout') }}">Logout</a>
+                        <form method="post" action="{{ route('auth.Logout') }}">@csrf <button class="logoutClass" style="border:0;background:none">Logout</button></form>
                     </div>
                 </div>
 

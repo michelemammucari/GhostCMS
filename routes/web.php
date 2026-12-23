@@ -1,10 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MainController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\GalleryController;
-use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,31 +18,28 @@ use App\Models\User;
 |
 */
 
-Route::get('/', function () {
-    return view('auth.Login');
-});
-Route::get('/auth/register', [MainController::class, 'register',])->name('auth.Register');
+Route::get('/YourSite', fn () => view('viewSite'))->name('site.public');
 
-Route::post('auth/save', [MainController::class, 'save'])->name('auth.Save');
-Route::post('auth/check', [MainController::class, 'check'])->name('auth.Check');
-Route::get('auth/logout', [MainController::class, 'logout'])->name('auth.Logout');
-Route::get('/auth/login', [MainController::class, 'login'])->name('auth.Login');
+Route::middleware('guest')->group(function () {
+    Route::get('/', [AuthController::class, 'login'])->name('login');
+    Route::get('/auth/login', [AuthController::class, 'login'])->name('auth.Login');
+    Route::get('/auth/register', [AuthController::class, 'register'])->name('auth.Register');
 
-Route::get('/YourSite', function () {
-    return view('viewSite');
-});
-
-//middleware
-Route::group(['middleware' => ['AuthCheck']], function () {
-    Route::get('/dashboard', function () {
-        return view('welcome');
-    })->name('auth.Dashboard');
-    Route::get('/dashboard', [MainController::class, 'getUtenti']);
-    Route::get('/dashboard/{username}', [MainController::class, 'editProfile']);
-    Route::post('/dashboard/{username}/update', [MainController::class, 'update'])->name('userUpdate');
-    Route::get('/site', function () {
-        return view('site');
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::post('/auth/save', [AuthController::class, 'save'])->name('auth.Save');
+        Route::post('/auth/check', [AuthController::class, 'check'])->name('auth.Check');
     });
+});
+
+// no_store: dopo il logout il tasto Indietro non deve mostrare pagine riservate.
+Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function () {
+    Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.Logout');
+
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard/{user:username}', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/dashboard/{user:username}/update', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/site', fn () => view('site'))->name('site.preview');
+
     Route::get('/blog/create', [BlogController::class, 'create']);
     Route::post('/blog/store', [BlogController::class, 'store'])->name('blog.Store');
     Route::get('/posts', [BlogController::class, 'postsView'])->name('blog.Post');
